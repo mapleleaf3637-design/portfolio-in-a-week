@@ -1137,3 +1137,7 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
   .rv-text { padding: 1.4rem 1.3rem; }
   .rv-text blockquote { text-align: left; }
 }.rv-card[hidden], .rv-nav[hidden] { display: none; }
+
+/* Phiếu đăng ký đặt ở trang Đội ngũ */
+.page-signup { margin-top: clamp(28px, 4vw, 52px); }
+.signup h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(1.9rem, 4vw, 3.3rem); letter-spacing: -.01em; color: #333; margin: 0 0 .25em; }

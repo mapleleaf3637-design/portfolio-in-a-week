@@ -250,6 +250,69 @@
     });
   }
 
+  // Công cụ viết (Ngày 4): đếm từ, nhắc cụm từ chung chung, ghép phiếu thành đoạn, sao chép
+  const countWords = text => (text.trim().match(/\S+/g) || []).length;
+  for (const box of document.querySelectorAll("[data-wordcount]")) {
+    const meter = document.querySelector(`[data-meter-for="${box.id}"]`);
+    const min = Number(box.dataset.min), max = Number(box.dataset.max);
+    const update = () => {
+      const n = countWords(box.value);
+      meter.textContent = n ? `${n} từ · gợi ý ${min}–${max} từ` : `Gợi ý ${min}–${max} từ`;
+      meter.dataset.state = !n ? "" : n < min ? "short" : n > max ? "long" : "ok";
+    };
+    box.addEventListener("input", update);
+    update();
+  }
+  const vaguePhrases = ["năng động", "nhiệt huyết", "rất sáng tạo", "sáng tạo", "nhiều kinh nghiệm", "làm việc nhóm xuất sắc", "xuất sắc", "rất thành công", "đóng góp rất lớn", "giao tiếp tốt", "luôn có trách nhiệm", "diễn ra khá tốt", "rất đẹp", "100%"];
+  const vagueTargets = new Map();
+  for (const box of document.querySelectorAll("[data-vague]")) {
+    const group = box.closest("[data-project]");
+    const outFor = box.matches("[data-compose-out]") || !group ? box.id : group.querySelector("[data-p]").id.replace(/-[^-]+$/, "");
+    const out = document.querySelector(`[data-vague-for="${outFor}"]`);
+    if (!out) continue;
+    if (!vagueTargets.has(out)) vagueTargets.set(out, []);
+    vagueTargets.get(out).push(box);
+    box.addEventListener("input", () => checkVague(out));
+  }
+  function checkVague(out) {
+    const text = vagueTargets.get(out).map(b => b.value).join(" ").toLowerCase();
+    const found = vaguePhrases.filter(p => text.includes(p) && !vaguePhrases.some(q => q !== p && q.includes(p) && text.includes(q)));
+    out.textContent = found.length ? `Có cụm từ chung chung: “${found.join("”, “")}”. Hãy thay bằng hành động, kết quả hoặc minh chứng cụ thể.` : "";
+  }
+  for (const out of vagueTargets.keys()) checkVague(out);
+
+  for (const sheetBox of document.querySelectorAll("[data-project]")) {
+    const get = key => sheetBox.querySelector(`[data-p="${key}"]`).value.trim();
+    const title = sheetBox.querySelector("[data-proj-title]");
+    const setTitle = () => { title.textContent = get("ten") || "Chưa đặt tên"; };
+    sheetBox.querySelector('[data-p="ten"]').addEventListener("input", setTitle);
+    setTitle();
+    sheetBox.querySelector("[data-compose]").addEventListener("click", () => {
+      const sentence = s => s ? s.replace(/\s+/g, " ").replace(/([^.!?…])$/, "$1.") : "";
+      const parts = ["boi-canh", "vai-tro", "cong-viec", "ket-qua", "bai-hoc"].map(k => sentence(get(k))).filter(Boolean);
+      const lines = [];
+      if (get("ten")) lines.push(get("ten"));
+      if (parts.length) lines.push(parts.join(" "));
+      if (get("nang-luc")) lines.push("Năng lực thể hiện: " + sentence(get("nang-luc")));
+      if (get("link")) lines.push("Minh chứng: " + get("link"));
+      const out = sheetBox.querySelector("[data-compose-out]");
+      if (out.value.trim() && !confirm("Thay bản mô tả hiện có bằng bản ghép mới?")) return;
+      out.value = lines.join("\n\n");
+      out.dispatchEvent(new Event("input", { bubbles: true }));
+      out.focus();
+    });
+  }
+
+  for (const button of document.querySelectorAll("[data-copy-text]")) {
+    button.addEventListener("click", async () => {
+      const source = document.getElementById(button.dataset.copyText);
+      const note = button.parentElement.querySelector("[role=status]");
+      if (!source.value.trim()) { note.textContent = "Chưa có nội dung để sao chép."; return; }
+      try { await navigator.clipboard.writeText(source.value.trim()); note.textContent = "Đã sao chép – dán vào Google Docs của bạn."; }
+      catch { note.textContent = "Trình duyệt không cho sao chép tự động, hãy chọn và sao chép thủ công."; }
+    });
+  }
+
   // Bấm vào ảnh minh họa để phóng to
   for (const img of document.querySelectorAll(".shot img")) {
     img.tabIndex = 0;
@@ -362,7 +425,7 @@
 
   // Hiệu ứng hiện dần khi cuộn tới
   const targets = document.querySelectorAll(
-    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day, .shot-row > *, .task, .crit, .pick"
+    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day, .shot-row > *, .task, .crit, .pick, .tip-item, .rewrite"
   );
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const groups = new Map();

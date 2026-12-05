@@ -185,7 +185,7 @@
         const saved = localStorage.getItem(key);
         if (saved !== null) field.type === "checkbox" ? field.checked = saved === "1" : field.value = saved;
       } catch {}
-      field.addEventListener(field.type === "checkbox" ? "change" : "input", () => {
+      field.addEventListener(field.type === "checkbox" || field.tagName === "SELECT" ? "change" : "input", () => {
         try { localStorage.setItem(key, field.type === "checkbox" ? (field.checked ? "1" : "0") : field.value); } catch {}
       });
     }
@@ -209,6 +209,44 @@
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       note.textContent = "Đã tải phiếu về máy.";
+    });
+  }
+
+  // Bảng tự chấm điểm 5 tiêu chí (Ngày 3): tính tổng và gợi ý xử lý
+  for (const scorer of document.querySelectorAll("[data-scorer]")) {
+    const labels = { hi: "Ưu tiên lựa chọn", mid: "Cân nhắc, bổ sung hoặc làm tài liệu hỗ trợ", lo: "Tạm chưa ưu tiên", block: "Chưa được chia sẻ – tìm bản thay thế" };
+    const update = () => {
+      for (const row of scorer.tBodies[0].rows) {
+        const marks = [...row.querySelectorAll("select:not([data-share])")];
+        const filled = marks.filter(s => s.value !== "");
+        const total = row.querySelector("[data-total]"), status = row.querySelector("[data-status]");
+        if (!filled.length) { total.textContent = "–"; status.textContent = ""; row.dataset.level = ""; continue; }
+        const sum = filled.reduce((a, s) => a + Number(s.value), 0);
+        total.textContent = sum + (filled.length < marks.length ? "*" : "");
+        let level = sum >= 8 ? "hi" : sum >= 5 ? "mid" : "lo";
+        if (row.querySelector("[data-share]")?.value === "khong") level = "block";
+        row.dataset.level = level;
+        status.textContent = labels[level];
+      }
+    };
+    scorer.addEventListener("change", update);
+    scorer.addEventListener("input", update);
+    update();
+  }
+
+  // Sao chép bảng thành dạng cột (tab) để dán thẳng vào Google Sheets
+  for (const button of document.querySelectorAll("[data-copy-table]")) {
+    button.addEventListener("click", async () => {
+      const table = document.getElementById(button.dataset.copyTable);
+      const note = button.parentElement.querySelector("[role=status]");
+      const cell = c => {
+        const f = c.querySelector("input, select, textarea, output");
+        const v = f ? (f.tagName === "SELECT" ? f.selectedOptions[0]?.textContent : f.value ?? f.textContent) : c.firstChild?.textContent ?? c.textContent;
+        return String(v || "").replace(/\s+/g, " ").trim();
+      };
+      const tsv = [...table.rows].map(r => [...r.cells].map(cell).join("\t")).join("\n");
+      try { await navigator.clipboard.writeText(tsv); note.textContent = "Đã sao chép – mở Google Sheets và dán (Ctrl + V)."; }
+      catch { note.textContent = "Trình duyệt không cho sao chép tự động."; }
     });
   }
 
@@ -324,7 +362,7 @@
 
   // Hiệu ứng hiện dần khi cuộn tới
   const targets = document.querySelectorAll(
-    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day, .shot-row > *, .task"
+    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day, .shot-row > *, .task, .crit, .pick"
   );
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const groups = new Map();

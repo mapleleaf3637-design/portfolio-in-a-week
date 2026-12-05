@@ -330,6 +330,19 @@
     });
   }
 
+  // Bảng theo dõi thẻ dự án: đếm số thành phần đã hoàn thiện trên mỗi dòng
+  for (const row of document.querySelectorAll("[data-track]")) {
+    const boxes = row.querySelectorAll("input[type=checkbox]");
+    const out = row.querySelector("[data-track-out]");
+    const update = () => {
+      const done = [...boxes].filter(b => b.checked).length;
+      out.textContent = done === boxes.length ? "✓ Đủ" : done + "/" + boxes.length;
+      out.classList.toggle("done", done === boxes.length);
+    };
+    for (const b of boxes) b.addEventListener("change", update);
+    update();
+  }
+
   // Bấm vào ảnh minh họa để phóng to
   for (const img of document.querySelectorAll(".shot img")) {
     img.tabIndex = 0;

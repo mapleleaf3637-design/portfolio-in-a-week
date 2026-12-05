@@ -343,6 +343,67 @@
     update();
   }
 
+  // Ngày 7: tên tệp chuyên nghiệp (bỏ dấu, bỏ khoảng trắng, viết hoa chữ đầu)
+  const fileWord = text => (text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+    .split(/[^A-Za-z0-9]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join("");
+  const fileName = (name, kind, role) => (fileWord(name) || "HoTen") + "_" + (kind || "CV") + "_" + (fileWord(role) || "ViTriUngTuyen") + ".pdf";
+  for (const box of document.querySelectorAll("[data-filename]")) {
+    const get = k => box.querySelector(`[data-fn="${k}"]`).value;
+    const out = box.querySelector("[data-fn-out]");
+    const update = () => { out.textContent = fileName(get("ten"), get("loai"), get("vitri")); };
+    box.addEventListener("input", update);
+    box.addEventListener("change", update);
+    update();
+  }
+
+  // Ngày 7: checklist trước khi gửi email
+  for (const box of document.querySelectorAll("[data-send-check]")) {
+    const boxes = box.querySelectorAll("input[type=checkbox]");
+    const out = box.querySelector("[data-send-out]");
+    const update = () => {
+      const done = [...boxes].filter(b => b.checked).length;
+      const ready = done === boxes.length;
+      out.textContent = ready ? "✓ Đã kiểm tra đủ " + done + " mục – sẵn sàng nhấn Gửi." : "Đã kiểm tra " + done + "/" + boxes.length + " mục.";
+      out.classList.toggle("ready", ready);
+    };
+    for (const b of boxes) b.addEventListener("change", update);
+    box.querySelector("[data-send-reset]")?.addEventListener("click", () => {
+      for (const b of boxes) { b.checked = false; b.dispatchEvent(new Event("change")); }
+    });
+    update();
+  }
+
+  // Ngày 7: tạo bản nháp email ứng tuyển từ các ô thông tin
+  for (const box of document.querySelectorAll("[data-email-builder]")) {
+    const get = k => (box.querySelector(`[data-em="${k}"]`)?.value || "").trim();
+    const out = box.querySelector("#email-nhap");
+    box.querySelector("[data-email-make]").addEventListener("click", () => {
+      const ten = get("ten") || "[Họ và tên]";
+      const vitri = get("vitri") || "[Vị trí ứng tuyển]";
+      const donvi = get("donvi") || "[Tên đơn vị]";
+      const link = (document.getElementById("link-portfolio")?.value || "").trim() || "[Đường dẫn Portfolio]";
+      const greet = get("nguoinhan") ? `Kính gửi Anh/Chị ${get("nguoinhan")},` : `Kính gửi Bộ phận Tuyển dụng ${donvi},`;
+      const lines = [
+        `Tiêu đề: Ứng tuyển vị trí ${vitri} – ${ten}`, "",
+        greet, "",
+        `Em là ${ten}, hiện đang là sinh viên ngành ${get("nganh") || "[Ngành học]"} tại ${get("truong") || "[Tên trường]"}.`,
+        `Em được biết ${donvi} đang tuyển dụng vị trí ${vitri} và mong muốn được ứng tuyển vào vị trí này.`, "",
+        `Trong quá trình học tập, em đã có cơ hội thực hành ${get("nangluc") || "[năng lực hoặc sản phẩm liên quan]"}. Em hy vọng có thể tiếp tục phát triển những kỹ năng này trong môi trường làm việc thực tế.`, "",
+        "Bên cạnh CV đính kèm, em xin gửi Digital Portfolio để Anh/Chị có thể tham khảo những sản phẩm và dự án tiêu biểu của em:",
+        `Portfolio: ${link}`, "",
+        "Em rất mong có cơ hội trao đổi thêm về khả năng phù hợp của mình với vị trí tuyển dụng.",
+        "Em xin chân thành cảm ơn Anh/Chị đã dành thời gian xem xét hồ sơ.", "",
+        "Trân trọng,", ten, get("email") || "[Email liên hệ]"
+      ];
+      if (get("sdt")) lines.push(get("sdt"));
+      lines.push("", "Tệp đính kèm: " + fileName(get("ten"), "CV", get("vitri")));
+      const text = lines.join("\n");
+      if (out.value.trim() && out.value !== text && !confirm("Thay bản nháp hiện tại bằng bản mới?")) return;
+      out.value = text;
+      out.dispatchEvent(new Event("input"));
+    });
+  }
+
   // Bấm vào ảnh minh họa để phóng to
   for (const img of document.querySelectorAll(".shot img")) {
     img.tabIndex = 0;

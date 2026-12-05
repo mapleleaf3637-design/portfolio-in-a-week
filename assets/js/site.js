@@ -212,6 +212,31 @@
     });
   }
 
+  // Bấm vào ảnh minh họa để phóng to
+  for (const img of document.querySelectorAll(".shot img")) {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    const open = () => {
+      const box = element("div", "", "lightbox");
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      const big = element("img"); big.src = img.src; big.alt = img.alt;
+      const close = element("button", "Đóng ✕");
+      close.type = "button";
+      const caption = img.closest("figure")?.querySelector("figcaption")?.textContent || "";
+      const wrap = element("div"); wrap.append(big, element("p", caption));
+      box.append(close, wrap);
+      const done = () => { box.remove(); document.removeEventListener("keydown", onKey); img.focus(); };
+      const onKey = e => { if (e.key === "Escape") done(); };
+      box.addEventListener("click", done);
+      document.addEventListener("keydown", onKey);
+      document.body.append(box);
+      close.focus();
+    };
+    img.addEventListener("click", open);
+    img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  }
+
   // Mục lục bài học: tô đậm phần đang đọc
   const tocLinks = [...document.querySelectorAll(".day-toc a[href^='#']")];
   if (tocLinks.length && "IntersectionObserver" in window) {
@@ -299,7 +324,7 @@
 
   // Hiệu ứng hiện dần khi cuộn tới
   const targets = document.querySelectorAll(
-    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day"
+    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day, .shot-row > *, .task"
   );
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const groups = new Map();

@@ -944,3 +944,7 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
   .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .week li { font-size: .75rem; }
 }
+/* Nút nhỏ quay lại menu lộ trình ở cuối mỗi ngày */
+.road-foot { display: flex; justify-content: center; margin-top: 1.4rem; }
+.back-road.small { padding: .5rem 1.05rem; font-size: .92rem; border-width: 1.5px; box-shadow: none; }
+.back-road.small:hover span { transform: none; }@media (max-width: 600px) { .back-road.small { width: auto; justify-content: center; } }

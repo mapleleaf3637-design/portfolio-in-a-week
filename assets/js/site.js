@@ -174,9 +174,132 @@
     });
   }
 
+  // Phiếu thực hành theo ngày: tự lưu trên trình duyệt, sao chép hoặc tải về
+  const sheet = document.querySelector("[data-sheet]");
+  if (sheet) {
+    const prefix = "portfolio-in-a-week:v1:" + sheet.dataset.sheet + ":";
+    const fields = document.querySelectorAll("[data-save]");
+    for (const field of fields) {
+      const key = prefix + field.dataset.save;
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved !== null) field.type === "checkbox" ? field.checked = saved === "1" : field.value = saved;
+      } catch {}
+      field.addEventListener(field.type === "checkbox" ? "change" : "input", () => {
+        try { localStorage.setItem(key, field.type === "checkbox" ? (field.checked ? "1" : "0") : field.value); } catch {}
+      });
+    }
+    const note = sheet.querySelector("[role=status]");
+    function sheetText() {
+      const lines = [sheet.querySelector("h3").textContent.toUpperCase(), ""];
+      for (const label of sheet.querySelectorAll("label")) {
+        const input = label.querySelector("input, textarea");
+        lines.push(label.firstChild.textContent.trim() + ": " + (input.value.trim() || "__________"));
+      }
+      return lines.join("\n");
+    }
+    sheet.querySelector("[data-sheet-copy]")?.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(sheetText()); note.textContent = "Đã sao chép phiếu."; }
+      catch { note.textContent = "Không sao chép được, hãy dùng nút Tải phiếu."; }
+    });
+    sheet.querySelector("[data-sheet-download]")?.addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["﻿" + sheetText()], { type: "text/plain;charset=utf-8" }));
+      a.download = "phieu-muc-tieu-" + sheet.dataset.sheet + ".txt";
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      note.textContent = "Đã tải phiếu về máy.";
+    });
+  }
+
+  // Mục lục bài học: tô đậm phần đang đọc
+  const tocLinks = [...document.querySelectorAll(".day-toc a[href^='#']")];
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    const spy = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        tocLinks.forEach(a => a.classList.toggle("active", a.hash === "#" + entry.target.id));
+      }
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    tocLinks.forEach(a => { const s = document.getElementById(a.hash.slice(1)); if (s) spy.observe(s); });
+  }
+
+  // Khung xem PDF: vẽ từng trang bằng PDF.js, hiện dần khi cuộn trong khung
+  const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = PDFJS + "pdf.min.js";
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; resolve(window.pdfjsLib); };
+      s.onerror = reject;
+      document.head.append(s);
+    });
+  }
+  for (const box of document.querySelectorAll("[data-pdf]")) {
+    const scroller = box.querySelector(".pdf-scroll");
+    const pageLabel = box.querySelector("[data-pdf-page]");
+    const bar = box.querySelector("[data-pdf-progress]");
+    const hint = box.querySelector(".pdf-hint");
+    const url = box.dataset.pdf;
+    const fallback = () => {
+      const frame = document.createElement("iframe");
+      frame.src = url; frame.title = "Hồ sơ minh họa (PDF)"; frame.className = "shown";
+      scroller.replaceChildren(frame);
+      pageLabel.textContent = "";
+    };
+    const pageWatcher = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add("shown");
+    }, { root: scroller, threshold: 0.06 }) : null;
+    let pages = [], total = 0;
+    function track() {
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      const ratio = max > 0 ? scroller.scrollTop / max : 1;
+      bar.style.width = (ratio * 100).toFixed(1) + "%";
+      if (scroller.scrollTop > 40) hint?.classList.add("gone");
+      if (pages.length) {
+        const mid = scroller.scrollTop + scroller.clientHeight / 2;
+        let current = 1;
+        pages.forEach((c, i) => { if (c.offsetTop <= mid) current = i + 1; });
+        pageLabel.textContent = "Trang " + current + " / " + (total || pages.length);
+      }
+    }
+    scroller.addEventListener("scroll", track, { passive: true });
+    const start = async () => {
+      try {
+        const lib = await loadPdfJs();
+        const pdf = await lib.getDocument(url).promise;
+        scroller.replaceChildren();
+        total = pdf.numPages;
+        const width = Math.max(scroller.clientWidth - 40, 320);
+        // Trang nằm trong khung đang hiện thì hiện luôn, phần còn lại hiện dần khi cuộn tới
+        const revealVisible = () => pages.forEach(c => { if (c.offsetTop < scroller.scrollTop + scroller.clientHeight) c.classList.add("shown"); });
+        scroller.addEventListener("scroll", revealVisible, { passive: true });
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const page = await pdf.getPage(n);
+          const base = page.getViewport({ scale: 1 });
+          const scale = Math.min(width / base.width, 1.6) * Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width; canvas.height = viewport.height;
+          canvas.setAttribute("role", "img");
+          canvas.setAttribute("aria-label", "Trang " + n + " của hồ sơ minh họa");
+          scroller.append(canvas);
+          pages.push(canvas);
+          if (pageWatcher) pageWatcher.observe(canvas); else canvas.classList.add("shown");
+          revealVisible();
+          pageLabel.textContent = "Trang 1 / " + pdf.numPages;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        }
+        track();
+      } catch { fallback(); }
+    };
+    start();
+  }
+
   // Hiệu ứng hiện dần khi cuộn tới
   const targets = document.querySelectorAll(
-    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details"
+    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day"
   );
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const groups = new Map();
@@ -193,5 +316,12 @@
       }
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     targets.forEach(node => watcher.observe(node));
+    // Dự phòng khi trình duyệt không báo giao cắt: tự kiểm tra vị trí khi cuộn
+    const sweep = () => targets.forEach(node => {
+      if (!node.classList.contains("in") && node.getBoundingClientRect().top < innerHeight * 0.95) node.classList.add("in");
+    });
+    addEventListener("scroll", sweep, { passive: true });
+    addEventListener("resize", sweep);
+    setTimeout(sweep, 400);
   }
 })();

@@ -1098,3 +1098,8 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
 @media (max-width: 600px) {
   .cmp-pick, .cmp-links { grid-template-columns: 1fr; }
 }
+/* ---------- Blog: ảnh bìa là ảnh chụp ---------- */
+.post-cover { position: relative; }
+.post-cover img[src*="img/blog/"] { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; filter: none; border-radius: 0; transition: transform .5s ease; }
+.post-card-link:hover .post-cover img[src*="img/blog/"] { transform: scale(1.05); }
+.post-cover img[src*="gui-ho-so"] { object-position: center 70%; }

@@ -303,6 +303,23 @@
     });
   }
 
+  // Sao chép cả phiếu (nhãn: nội dung) để dán vào Google Docs
+  for (const button of document.querySelectorAll("[data-copy-form]")) {
+    button.addEventListener("click", async () => {
+      const form = document.getElementById(button.dataset.copyForm);
+      const note = button.parentElement.querySelector("[role=status]");
+      const title = form.querySelector(".template-title")?.textContent.trim().toUpperCase();
+      const lines = title ? [title, ""] : [];
+      for (const label of form.querySelectorAll("label")) {
+        const field = label.querySelector("input, select, textarea");
+        const value = field.tagName === "SELECT" ? (field.value ? field.selectedOptions[0].textContent : "") : field.value.trim();
+        lines.push(label.firstChild.textContent.trim() + ": " + (value || "…"));
+      }
+      try { await navigator.clipboard.writeText(lines.join("\n")); note.textContent = "Đã sao chép phiếu."; }
+      catch { note.textContent = "Trình duyệt không cho sao chép tự động."; }
+    });
+  }
+
   for (const button of document.querySelectorAll("[data-copy-text]")) {
     button.addEventListener("click", async () => {
       const source = document.getElementById(button.dataset.copyText);
@@ -425,7 +442,7 @@
 
   // Hiệu ứng hiện dần khi cuộn tới
   const targets = document.querySelectorAll(
-    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day, .shot-row > *, .task, .crit, .pick, .tip-item, .rewrite"
+    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details, .day-hero > *, .day-intro p, .day-sec > h2, .step, .pdf-box, .sheet-form, .done-card, .next-day, .shot-row > *, .task, .crit, .pick, .tip-item, .rewrite, .tool-card, .option, .site-mock"
   );
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const groups = new Map();

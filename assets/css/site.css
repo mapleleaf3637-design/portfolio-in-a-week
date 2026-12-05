@@ -599,3 +599,5 @@ ol.numbered li::before { content: counter(n) !important; font-size: .85rem !impo
 }.tip-item p, .rewrite p, .rewrite li, .compare p, .compare li, .project-card dd, .mock-body p, .angle-grid p, .quote { text-align: left !important; }
 .project-card dl div { grid-template-columns: 1fr; gap: .1rem; }
 .project-card dl div + div { padding-top: .45rem; border-top: 1px dashed #dde8ef; }
+.mock-card.plain { grid-template-columns: 1fr; border-top: 4px solid var(--ink); }
+.rewrite .project-card .skills + .skills { border-top: 0; padding-top: 0; }

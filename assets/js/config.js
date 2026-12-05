@@ -2,6 +2,9 @@
 window.PORTFOLIO_CONFIG = {
   "forms": {
     "dang-ky": {
+      // Nơi nhận phiếu đăng ký ở trang chủ: URL HTTPS nhận POST (ví dụ https://formspree.io/f/xxxx).
+      // Để trống thì phiếu mở email gửi tới "email" bên dưới; nếu cả hai trống, trang chỉ hiện lời cảm ơn.
+      "endpoint": "",
       "url": "",
       "embed": ""
     },

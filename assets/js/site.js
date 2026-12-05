@@ -134,17 +134,64 @@
     if (secureUrl(config.facebook)) links.push(link("Facebook của nhóm", secureUrl(config.facebook)));
     if (links.length) contacts.replaceChildren(...links);
   }
-  if (root === "./") {
-    const tabs = [...document.querySelectorAll(".tabs a")];
-    const sections = tabs.map(a => document.getElementById(a.hash.slice(1)));
-    function highlight() {
-      let index = 0;
-      for (let i = 1; i < sections.length; i++) {
-        if (sections[i].getBoundingClientRect().top <= window.innerHeight * .35) index = i;
+  // Biểu mẫu đăng ký nhận hỗ trợ (trang chủ)
+  const signup = document.querySelector("[data-signup]");
+  if (signup) {
+    const status = signup.querySelector("[role=status]");
+    const button = signup.querySelector("button[type=submit]");
+    const setup = config.forms?.["dang-ky"] || {};
+    const endpoint = secureUrl(setup.endpoint);
+    function say(text, kind) { status.textContent = text; status.className = kind || ""; }
+    signup.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!signup.reportValidity()) return;
+      const data = new FormData(signup);
+      if (data.get("_gotcha")) return;
+      const name = (data.get("ho") + " " + data.get("ten")).trim();
+      button.disabled = true;
+      try {
+        if (endpoint) {
+          say("Đang gửi…");
+          const response = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
+          if (!response.ok) throw new Error(response.status);
+          say("Cảm ơn " + name + "! Nhóm đã nhận đăng ký và sẽ liên hệ qua email của bạn.", "ok");
+          signup.reset();
+        } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email || "")) {
+          const lines = [["Họ tên", name], ["Email", data.get("email")], ["Hướng nghề", data.get("huong_nghe")], ["Khoa / Ngành", data.get("khoa")], ["Năm học", data.get("nam_hoc")], ["Nội dung", data.get("noi_dung")]]
+            .filter(([, v]) => v).map(([k, v]) => k + ": " + v);
+          location.href = "mailto:" + config.email + "?subject=" + encodeURIComponent("Đăng ký Portfolio-in-a-Week · " + name) + "&body=" + encodeURIComponent(lines.join("\n"));
+          say("Ứng dụng email đã mở với nội dung đăng ký. Nhấn Gửi trong email để hoàn tất.", "ok");
+        } else {
+          const url = secureUrl(setup.url);
+          say("Cảm ơn " + name + "! Kênh nhận đăng ký trực tuyến đang được nhóm kết nối" + (url ? ", bạn có thể điền biểu mẫu đầy đủ ở liên kết bên dưới." : ". Trong lúc chờ, bạn có thể bắt đầu Ngày 1 ngay."), "ok");
+          if (url) status.append(" ", link("Mở biểu mẫu ↗", url));
+        }
+      } catch {
+        say("Chưa gửi được. Hãy kiểm tra kết nối mạng rồi thử lại.", "err");
+      } finally {
+        button.disabled = false;
       }
-      tabs.forEach((a, i) => i === index ? a.setAttribute("aria-current","location") : a.removeAttribute("aria-current"));
-    }
-    window.addEventListener("scroll", highlight, {passive: true});
-    highlight();
+    });
+  }
+
+  // Hiệu ứng hiện dần khi cuộn tới
+  const targets = document.querySelectorAll(
+    "main .section > h2, main .section > h1, main .section > h3, main .section > .intro, main .section > .eyebrow, .hero > *, .split > *, .stats li, .panel, .careers a, .daylist li, .signup > *, .signup-form > *, .article > *, footer .foot > *, details"
+  );
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const groups = new Map();
+    targets.forEach(node => {
+      const parent = node.parentElement;
+      const index = groups.get(parent) || 0;
+      groups.set(parent, index + 1);
+      node.classList.add("reveal");
+      node.style.setProperty("--d", Math.min(index, 6) * 0.08 + "s");
+    });
+    const watcher = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) { entry.target.classList.add("in"); watcher.unobserve(entry.target); }
+      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    targets.forEach(node => watcher.observe(node));
   }
 })();

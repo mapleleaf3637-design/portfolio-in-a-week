@@ -117,14 +117,68 @@
     }
   }
   if (reviews) {
-    for (const review of config.reviews || []) {
-      const sample = review.status === "sample";
-      if (!review.text || (sample ? !config.showSampleReviews : review.status !== "approved")) continue;
-      const card = element("article", "", "panel");
-      card.append(profile(review, sample ? "Cảm nhận minh họa" : review.name || "Người tham gia"), element("p", review.topic, "topic"), element("blockquote", review.text));
-      reviews.append(card);
+    // Phản hồi dạng băng chuyền: mỗi lần một thẻ, mũi tên hai bên để chuyển
+    const list = (config.reviews || []).filter(r => r.text && (r.status === "sample" ? config.showSampleReviews : r.status === "approved"));
+    if (!list.length) {
+      reviews.append(element("p", "Bạn có thể gửi cảm nhận đầu tiên về trải nghiệm của mình."));
+    } else {
+      const pad = n => String(n).padStart(2, "0");
+      const stage = element("div", "", "rv-stage");
+      const track = element("div", "", "rv-track");
+      track.setAttribute("aria-live", "polite");
+      const prev = element("button", "", "rv-nav prev"), next = element("button", "", "rv-nav next");
+      prev.type = next.type = "button";
+      prev.innerHTML = '<span aria-hidden="true">‹</span>'; prev.setAttribute("aria-label", "Phản hồi trước");
+      next.innerHTML = '<span aria-hidden="true">›</span>'; next.setAttribute("aria-label", "Phản hồi tiếp theo");
+      const count = element("p", "", "rv-count");
+      const slides = list.map((review, k) => {
+        const sample = review.status === "sample";
+        const card = element("article", "", "rv-card");
+        card.setAttribute("aria-roledescription", "phản hồi");
+        card.setAttribute("aria-label", `${k + 1} / ${list.length}`);
+        const text = element("div", "", "rv-text");
+        const name = review.name?.trim() || (sample ? "Học viên Portfolio-in-a-Week" : "Người tham gia");
+        text.append(element("h3", name));
+        if (review.faculty?.trim()) text.append(element("p", "Khoa: " + review.faculty.trim(), "rv-fac"));
+        text.append(element("blockquote", `“${review.text}”`));
+        if (sample) text.append(element("span", "Phản hồi minh họa", "rv-tag"));
+        const photo = element("figure", "", "rv-photo");
+        const src = secureUrl(review.photo) || (/^assets\/[\w./-]+$/.test(review.photo || "") && !review.photo.includes("..") ? root + review.photo : "");
+        if (src) { const img = element("img"); img.src = src; img.alt = "Ảnh của " + name; img.loading = "lazy"; photo.append(img); }
+        else { photo.classList.add("empty"); photo.append(element("span", name.trim().split(/\s+/).pop().charAt(0).toUpperCase(), "rv-initial")); }
+        card.append(text, photo);
+        track.append(card);
+        return card;
+      });
+      let at = 0;
+      const show = i => {
+        at = (i + slides.length) % slides.length;
+        slides.forEach((s, k) => { s.hidden = k !== at; });
+        slides[at].classList.remove("rv-in"); void slides[at].offsetWidth; slides[at].classList.add("rv-in");
+        count.textContent = `${pad(at + 1)} / ${pad(slides.length)}`;
+      };
+      prev.addEventListener("click", () => show(at - 1));
+      next.addEventListener("click", () => show(at + 1));
+      stage.tabIndex = 0;
+      stage.setAttribute("role", "region");
+      stage.setAttribute("aria-roledescription", "băng chuyền");
+      stage.setAttribute("aria-label", "Phản hồi của học viên, dùng phím mũi tên trái phải để chuyển");
+      stage.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); show(at - 1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); show(at + 1); }
+      });
+      let startX = null;
+      track.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+      track.addEventListener("touchend", e => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX; startX = null;
+        if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
+      });
+      if (slides.length < 2) { prev.hidden = next.hidden = true; }
+      stage.append(prev, track, next);
+      reviews.append(stage, count);
+      show(0);
     }
-    if (!reviews.childElementCount) reviews.append(element("p","Bạn có thể gửi cảm nhận đầu tiên về trải nghiệm của mình."));
   }
   const contacts = document.querySelector("[data-contacts]");
   if (contacts) {

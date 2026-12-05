@@ -404,6 +404,99 @@
     });
   }
 
+  // Blog: lượt thích và bình luận (lưu trên trình duyệt), lọc chủ đề
+  const blogKey = (slug, what) => "portfolio-in-a-week:v1:blog:" + slug + ":" + what;
+  const blogRead = (slug, what, fallback) => {
+    try { const v = localStorage.getItem(blogKey(slug, what)); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+  };
+  const blogWrite = (slug, what, value) => { try { localStorage.setItem(blogKey(slug, what), JSON.stringify(value)); } catch {} };
+  const blogComments = slug => { const list = blogRead(slug, "comments", []); return Array.isArray(list) ? list : []; };
+
+  for (const stats of document.querySelectorAll("[data-post-stats]")) {
+    const slug = stats.dataset.postStats;
+    stats.querySelector('[data-n="like"]').textContent = blogRead(slug, "like", false) ? 1 : 0;
+    stats.querySelector('[data-n="comments"]').textContent = blogComments(slug).length;
+  }
+
+  const filterBox = document.querySelector(".blog-filter");
+  if (filterBox) {
+    const cards = document.querySelectorAll("[data-post-grid] .post-card");
+    for (const button of filterBox.querySelectorAll("[data-filter]")) {
+      button.setAttribute("aria-pressed", button.classList.contains("is-on"));
+      button.addEventListener("click", () => {
+        for (const b of filterBox.querySelectorAll("[data-filter]")) { b.classList.toggle("is-on", b === button); b.setAttribute("aria-pressed", b === button); }
+        const cat = button.dataset.filter;
+        for (const card of cards) {
+          card.hidden = !!cat && card.dataset.cat !== cat;
+          card.classList.toggle("featured", !cat && card === cards[0]);
+        }
+      });
+    }
+  }
+
+  const post = document.querySelector("[data-post]");
+  if (post) {
+    const slug = post.dataset.post;
+    const likeButton = post.querySelector("[data-like]");
+    const note = post.querySelector(".act-note");
+    const drawLike = () => {
+      const liked = !!blogRead(slug, "like", false);
+      likeButton.setAttribute("aria-pressed", liked);
+      likeButton.querySelector(".heart").textContent = liked ? "♥" : "♡";
+      likeButton.querySelector("[data-like-count]").textContent = liked ? 1 : 0;
+    };
+    likeButton.addEventListener("click", () => { blogWrite(slug, "like", !blogRead(slug, "like", false)); drawLike(); });
+    drawLike();
+
+    post.querySelector("[data-share]")?.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(location.href.split("#")[0]); note.textContent = "Đã sao chép liên kết bài viết."; }
+      catch { note.textContent = "Không sao chép được, hãy sao chép địa chỉ trên thanh trình duyệt."; }
+    });
+
+    const list = post.querySelector("[data-comment-list]");
+    const empty = post.querySelector("[data-comment-empty]");
+    const form = post.querySelector("[data-comment-form]");
+    const initials = name => (name.trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
+    const drawComments = () => {
+      const items = blogComments(slug);
+      list.replaceChildren();
+      items.forEach((c, index) => {
+        const li = element("li");
+        const avatar = element("span", initials(c.name || "Ẩn danh"), "post-avatar");
+        avatar.setAttribute("aria-hidden", "true");
+        const bubble = element("div", "", "bubble");
+        const who = element("div", "", "who");
+        who.append(element("b", c.name || "Ẩn danh"), element("small", new Date(c.time).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })));
+        const del = element("button", "Xóa", "del");
+        del.type = "button";
+        del.addEventListener("click", () => {
+          if (!confirm("Xóa bình luận này?")) return;
+          const next = blogComments(slug); next.splice(index, 1); blogWrite(slug, "comments", next); drawComments();
+        });
+        who.append(del);
+        bubble.append(who, element("p", c.text));
+        li.append(avatar, bubble);
+        list.append(li);
+      });
+      empty.hidden = items.length > 0;
+      for (const count of post.querySelectorAll("[data-comment-count]")) count.textContent = items.length;
+    };
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = form.elements.text.value.trim();
+      if (!text) return;
+      const name = form.elements.name.value.trim().slice(0, 40);
+      const items = blogComments(slug);
+      items.push({ name, text: text.slice(0, 600), time: Date.now() });
+      blogWrite(slug, "comments", items);
+      try { localStorage.setItem("portfolio-in-a-week:v1:blog:name", name); } catch {}
+      form.elements.text.value = "";
+      drawComments();
+    });
+    try { form.elements.name.value = localStorage.getItem("portfolio-in-a-week:v1:blog:name") || ""; } catch {}
+    drawComments();
+  }
+
   // Bấm vào ảnh minh họa để phóng to
   for (const img of document.querySelectorAll(".shot img")) {
     img.tabIndex = 0;

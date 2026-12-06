@@ -1179,3 +1179,10 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
 #trang-chu #loi-ich { --band: #eef8f4; }
 #trang-chu #tinh-nang { --band: #fdf8ec; }
 #trang-chu #doi-ngu { --band: #f4f2fb; }
+/* Trải nghiệm: phần Tham gia dạng đoạn văn, chỉ giữ một nút */
+.join-text { max-width: 70ch; margin: 1rem 0 1.4rem; }
+.join-text p { margin: 0 0 .8rem; font-size: 1.05rem; }
+.join-text b { color: var(--ink); }
+.join-text .join-cta { margin-top: 1.3rem; }
+/* Chặn trang bị kéo ngang trên điện thoại */
+html, body { overflow-x: clip; }

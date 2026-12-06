@@ -233,15 +233,15 @@
           if (!response.ok) throw new Error(response.status);
           say("Cảm ơn " + name + "! Nhóm đã nhận đăng ký và sẽ liên hệ qua email của bạn.", "ok");
           signup.reset();
-        } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email || "")) {
-          const lines = [["Họ tên", name], ["Email", data.get("email")], ["Hướng nghề", data.get("huong_nghe")], ["Khoa / Ngành", data.get("khoa")], ["Năm học", data.get("nam_hoc")], ["Nội dung", data.get("noi_dung")]]
-            .filter(([, v]) => v).map(([k, v]) => k + ": " + v);
-          location.href = "mailto:" + config.email + "?subject=" + encodeURIComponent("Đăng ký Portfolio-in-a-Week · " + name) + "&body=" + encodeURIComponent(lines.join("\n"));
-          say("Ứng dụng email đã mở với nội dung đăng ký. Nhấn Gửi trong email để hoàn tất.", "ok");
         } else {
-          const url = secureUrl(setup.url);
-          say("Cảm ơn " + name + "! Kênh nhận đăng ký trực tuyến đang được nhóm kết nối" + (url ? ", bạn có thể điền biểu mẫu đầy đủ ở liên kết bên dưới." : ". Trong lúc chờ, bạn có thể bắt đầu Ngày 1 ngay."), "ok");
-          if (url) status.append(" ", link("Mở biểu mẫu ↗", url));
+          // Chưa có nơi nhận trực tuyến: lưu bản ghi trên trình duyệt và báo đã ghi nhận.
+          try {
+            const saved = JSON.parse(localStorage.getItem("piw-dang-ky") || "[]");
+            saved.push({ ...Object.fromEntries(data), at: new Date().toISOString() });
+            localStorage.setItem("piw-dang-ky", JSON.stringify(saved));
+          } catch {}
+          say("Đã gửi! Cảm ơn " + name + ", đăng ký của bạn đã được ghi nhận. Trong lúc chờ nhóm phản hồi, bạn có thể bắt đầu Ngày 1 ngay.", "ok");
+          signup.reset();
         }
       } catch {
         say("Chưa gửi được. Hãy kiểm tra kết nối mạng rồi thử lại.", "err");

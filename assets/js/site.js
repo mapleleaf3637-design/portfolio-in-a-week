@@ -103,11 +103,18 @@
   }
   if (team) {
     for (const member of (config.members || []).filter(m => m.name?.trim())) {
-      const card = element("article", "", "panel");
-      card.append(profile(member, member.name));
-      if (member.role) card.append(element("p", member.role, "topic"));
-      if (member.bio) card.append(element("p", member.bio));
-      if (member.contribution) card.append(element("p", member.contribution));
+      // Thẻ thành viên: ảnh, họ tên, MSSV
+      const name = member.name.trim();
+      const card = element("article", "", "team-card");
+      const figure = element("figure", "", "team-photo");
+      const src = secureUrl(member.photo) || (/^assets\/[\w./-]+$/.test(member.photo || "") && !member.photo.includes("..") ? root + member.photo : "");
+      if (src) { const img = element("img"); img.src = src; img.alt = "Ảnh của " + name; img.loading = "lazy"; img.decoding = "async"; figure.append(img); }
+      else { figure.classList.add("empty"); figure.append(element("span", name.split(/\s+/).pop().charAt(0).toUpperCase(), "team-initial")); }
+      const body = element("div", "", "team-body");
+      body.append(element("h3", name));
+      if (member.mssv?.trim()) body.append(element("p", "MSSV: " + member.mssv.trim(), "team-id"));
+      if (member.role) body.append(element("p", member.role, "team-role"));
+      card.append(figure, body);
       team.append(card);
     }
     if (!team.childElementCount) {
@@ -139,7 +146,7 @@
         const text = element("div", "", "rv-text");
         const name = review.name?.trim() || (sample ? "Học viên Portfolio-in-a-Week" : "Người tham gia");
         text.append(element("h3", name));
-        if (review.faculty?.trim()) text.append(element("p", "Khoa: " + review.faculty.trim(), "rv-fac"));
+        if (review.faculty?.trim()) text.append(element("p", review.faculty.trim(), "rv-fac"));
         text.append(element("blockquote", `“${review.text}”`));
         const photo = element("figure", "", "rv-photo");
         const src = secureUrl(review.photo) || (/^assets\/[\w./-]+$/.test(review.photo || "") && !review.photo.includes("..") ? root + review.photo : "");

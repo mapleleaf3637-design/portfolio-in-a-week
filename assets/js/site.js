@@ -141,7 +141,6 @@
         text.append(element("h3", name));
         if (review.faculty?.trim()) text.append(element("p", "Khoa: " + review.faculty.trim(), "rv-fac"));
         text.append(element("blockquote", `“${review.text}”`));
-        if (sample) text.append(element("span", "Phản hồi minh họa", "rv-tag"));
         const photo = element("figure", "", "rv-photo");
         const src = secureUrl(review.photo) || (/^assets\/[\w./-]+$/.test(review.photo || "") && !review.photo.includes("..") ? root + review.photo : "");
         if (src) { const img = element("img"); img.src = src; img.alt = "Ảnh của " + name; img.loading = "lazy"; photo.append(img); }

@@ -111,12 +111,12 @@ window.PORTFOLIO_CONFIG = {
       "status": "approved"
     },
     {
-      "name": "",
-      "faculty": "",
-      "photo": "",
+      "name": "Nguyễn Phúc Lâm",
+      "faculty": "Khoa NN&VH Anh",
+      "photo": "assets/img/doi-ngu/rv-nguyen-phuc-lam.jpg",
       "text": "Bài viết về cách xin góp ý khiến mình thấy dễ gửi bản nháp hơn. Thay vì hỏi chung “hồ sơ đã ổn chưa”, mình biết cách nhờ người đọc xem riêng phần giới thiệu sản phẩm đầu tiên.",
       "topic": "Blog hỏi đáp · Gửi bản nháp",
-      "status": "sample"
+      "status": "approved"
     }
   ],
   "showSampleReviews": false

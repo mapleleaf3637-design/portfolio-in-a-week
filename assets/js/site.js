@@ -551,6 +551,39 @@
     drawComments();
   }
 
+  // Trang từng ngày: nút lên đầu trang / xuống cuối trang
+  if (document.querySelector(".road-foot")) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const jump = document.createElement("div");
+    jump.className = "page-jump";
+    jump.setAttribute("role", "group");
+    jump.setAttribute("aria-label", "Di chuyển nhanh trong trang");
+    const make = (cls, label, icon, target) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = cls; b.title = label;
+      b.setAttribute("aria-label", label);
+      b.innerHTML = `<span aria-hidden="true">${icon}</span>`;
+      b.addEventListener("click", () => {
+        document.documentElement.style.scrollBehavior = "auto";
+        scrollTo({ top: target(), behavior: calm.matches ? "auto" : "smooth" });
+      });
+      return b;
+    };
+    const up = make("jump-up", "Lên đầu trang", "↑", () => 0);
+    const down = make("jump-down", "Xuống cuối trang", "↓", () => document.documentElement.scrollHeight);
+    jump.append(up, down);
+    document.body.append(jump);
+    const update = () => {
+      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      up.classList.toggle("off", y < 300);
+      down.classList.toggle("off", y > max - 300);
+      jump.classList.toggle("show", max > 600);
+    };
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    update();
+  }
+
   // Bấm vào ảnh minh họa để phóng to
   for (const img of document.querySelectorAll(".shot img")) {
     img.tabIndex = 0;

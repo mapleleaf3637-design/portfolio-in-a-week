@@ -48,7 +48,7 @@ window.PORTFOLIO_CONFIG = {
     {
       "name": "Nguyễn Trần Phúc Khang",
       "mssv": "25040101",
-      "photo": ""
+      "photo": "assets/img/doi-ngu/tv-nguyen-tran-phuc-khang-avatar.jpg"
     },
     {
       "name": "Nguyễn Văn Khang",

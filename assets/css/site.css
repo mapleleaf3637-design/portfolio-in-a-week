@@ -282,13 +282,13 @@ pre.tree { margin: .6rem 0 0; padding: 1rem 1.2rem; border-radius: 10px; backgro
 .lightbox button { position: absolute; top: 14px; right: 18px; background: #fff; color: var(--ink); }
 @keyframes fade-in { from { opacity: 0; } }
 @media (max-width: 1000px) {
-  .shot-row { grid-template-columns: 1fr; }
+  .shot-row { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .day-layout { grid-template-columns: minmax(0, 1fr); }
-  .day-intro.four, .facts, .split-2, .task-grid, .day-nav, .syntax dl { grid-template-columns: 1fr; }
+  .day-intro.four, .facts, .split-2, .task-grid, .day-nav, .syntax dl { grid-template-columns: minmax(0, 1fr); }
   .day-toc { position: static; }
-  .day-intro, .three-col, .q-cards { grid-template-columns: 1fr; }
+  .day-intro, .three-col, .q-cards { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .goal-grid, .two-col, .sheet-form { grid-template-columns: 1fr; }
@@ -1173,3 +1173,9 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
 .shot-note { margin: -.3rem 0 1.1rem; font-size: .85rem; color: var(--muted); font-style: italic; }
 @media (max-width: 900px) { .shot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .shot-grid, .shot-gallery.two .shot-grid { grid-template-columns: 1fr; } }
+/* Trang chủ: mỗi phần một nền nhạt, tràn hết bề ngang */
+#trang-chu > main > .section { position: relative; border-top: 0; --band: #f3f8fc; background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+#trang-chu #gioi-thieu { --band: #f1f7fc; }
+#trang-chu #loi-ich { --band: #eef8f4; }
+#trang-chu #tinh-nang { --band: #fdf8ec; }
+#trang-chu #doi-ngu { --band: #f4f2fb; }

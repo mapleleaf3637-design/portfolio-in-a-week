@@ -1222,3 +1222,7 @@ html, body { overflow-x: clip; }
 }.join-text .join-cta .button { font-size: 1.25rem; padding: 1.05rem 2.2rem; border-radius: 12px; box-shadow: 0 10px 24px rgba(10, 42, 77, .18); }
 .join-text .join-cta .text-link { font-size: 1rem; }
 @media (max-width: 760px) { .join-text .join-cta .button { font-size: 1.1rem; padding: .9rem 1.6rem; } }
+/* Tài nguyên: mỗi phần một nền nhạt */
+#trang-chu #tai-nguyen { --band: #f1f7fc; }
+#trang-chu #dung-cu { --band: #eef8f4; }
+#trang-chu #nghe-nghiep { --band: #fdf8ec; }

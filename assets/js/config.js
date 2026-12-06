@@ -17,9 +17,12 @@ window.PORTFOLIO_CONFIG = {
       "embed": ""
     }
   },
-  "email": "",
-  "facebook": "",
-  "phone": "",
+  "email": "minhkhanh3637@gmail.com",
+  "facebook": "https://www.facebook.com/profile.php?id=61587456314640",
+  // Số điện thoại cũng dùng cho Zalo (đặt "zalo": false nếu không dùng Zalo).
+  "phone": "0817 975 626",
+  "zalo": true,
+  "address": "Số 2 Phạm Văn Đồng, Phường Cầu Giấy, Hà Nội",
   "members": [
     {
       "name": "",

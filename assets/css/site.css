@@ -1151,3 +1151,11 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
 .page-jump button.off { opacity: 0; visibility: hidden; transform: scale(.8); pointer-events: none; }
 @media (max-width: 600px) { .page-jump button { width: 42px; height: 42px; } }
 @media print { .page-jump { display: none !important; } }
+/* ---------- Chân trang: danh sách liên hệ ---------- */
+[data-contacts] { display: block; }
+.contact-list { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .7rem; }
+.contact-list li { display: flex; align-items: flex-start; gap: .7rem; }
+.c-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 1rem; font-weight: 800; line-height: 1; }
+.c-body { display: grid; gap: .1rem; }
+.c-body b { color: var(--ink); font-size: .92rem; }
+.c-val { color: var(--muted); overflow-wrap: anywhere; }

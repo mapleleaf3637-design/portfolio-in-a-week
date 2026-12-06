@@ -182,11 +182,34 @@
   }
   const contacts = document.querySelector("[data-contacts]");
   if (contacts) {
-    const links = [];
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email || "")) links.push(link(config.email, "mailto:" + config.email));
-    if (/^[+\d ()-]{6,24}$/.test(config.phone || "")) links.push(link(config.phone, "tel:" + config.phone.replace(/[ ()-]/g, "")));
-    if (secureUrl(config.facebook)) links.push(link("Facebook của nhóm", secureUrl(config.facebook)));
-    if (links.length) contacts.replaceChildren(...links);
+    // Mỗi dòng: biểu tượng, nhãn và giá trị (liên kết nếu bấm được)
+    const rows = [];
+    const row = (icon, label, ...values) => {
+      const li = element("li");
+      li.append(element("span", icon, "c-ico"));
+      const body = element("span", "", "c-body");
+      body.append(element("b", label));
+      const line = element("span", "", "c-val");
+      values.forEach((v, k) => { if (k) line.append(" · "); line.append(v); });
+      body.append(line);
+      li.append(body);
+      rows.push(li);
+    };
+    const external = (label, url) => { const a = link(label, url); a.target = "_blank"; a.rel = "noopener"; return a; };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email || "")) row("✉", "Gửi email cho Nhóm 53", link(config.email, "mailto:" + config.email));
+    if (secureUrl(config.facebook)) row("f", "Nhắn qua Facebook", external("Trang Facebook của nhóm ↗", secureUrl(config.facebook)));
+    if (/^[+\d ()-]{6,24}$/.test(config.phone || "")) {
+      const digits = config.phone.replace(/[ ()-]/g, "");
+      const parts = [link(config.phone, "tel:" + digits)];
+      if (config.zalo) parts.push(external("Nhắn Zalo ↗", "https://zalo.me/" + digits.replace(/^\+84/, "0")));
+      row("☏", config.zalo ? "Gọi cho nhóm / Nhắn Zalo" : "Gọi cho nhóm", ...parts);
+    }
+    if (config.address?.trim()) row("⌂", "Địa chỉ", config.address.trim());
+    if (rows.length) {
+      const list = element("ul", "", "contact-list");
+      list.append(...rows);
+      contacts.replaceChildren(list);
+    }
   }
   // Biểu mẫu đăng ký nhận hỗ trợ (trang chủ)
   const signup = document.querySelector("[data-signup]");
@@ -551,8 +574,8 @@
     drawComments();
   }
 
-  // Trang từng ngày: nút lên đầu trang / xuống cuối trang
-  if (document.querySelector(".road-foot")) {
+  // Trang từng ngày và trang Tài nguyên: nút lên đầu trang / xuống cuối trang
+  if (document.querySelector(".road-foot") || document.body.hasAttribute("data-jump")) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const jump = document.createElement("div");
     jump.className = "page-jump";

@@ -28,22 +28,22 @@ window.PORTFOLIO_CONFIG = {
     {
       "name": "Phan Thị Thu Hương",
       "mssv": "25040681",
-      "photo": "assets/img/doi-ngu/tv-phan-thi-thu-huong.jpg"
+      "photo": "assets/img/doi-ngu/tv-phan-thi-thu-huong-avatar.jpg"
     },
     {
       "name": "Trần Lan Hương",
       "mssv": "24040990",
-      "photo": "assets/img/doi-ngu/tv-tran-lan-huong.jpg"
+      "photo": "assets/img/doi-ngu/tv-tran-lan-huong-avatar.jpg"
     },
     {
       "name": "Trần Thị Thúy Hường",
       "mssv": "25042439",
-      "photo": "assets/img/doi-ngu/tv-tran-thi-thuy-huong.jpg"
+      "photo": "assets/img/doi-ngu/tv-tran-thi-thuy-huong-avatar.jpg"
     },
     {
       "name": "Nguyễn Khang",
       "mssv": "25040708",
-      "photo": "assets/img/doi-ngu/tv-nguyen-khang.jpg"
+      "photo": "assets/img/doi-ngu/tv-nguyen-khang-avatar.jpg"
     },
     {
       "name": "Nguyễn Trần Phúc Khang",
@@ -53,12 +53,12 @@ window.PORTFOLIO_CONFIG = {
     {
       "name": "Nguyễn Văn Khang",
       "mssv": "23040805",
-      "photo": "assets/img/doi-ngu/tv-nguyen-van-khang.jpg"
+      "photo": "assets/img/doi-ngu/tv-nguyen-van-khang-avatar.jpg"
     },
     {
       "name": "Nguyễn Lê Minh Khanh",
       "mssv": "25040102",
-      "photo": "assets/img/doi-ngu/tv-nguyen-le-minh-khanh.jpg"
+      "photo": "assets/img/doi-ngu/tv-nguyen-le-minh-khanh-avatar.jpg"
     }
   ],
   "reviews": [

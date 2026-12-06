@@ -1186,3 +1186,11 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
 .join-text .join-cta { margin-top: 1.3rem; }
 /* Chặn trang bị kéo ngang trên điện thoại */
 html, body { overflow-x: clip; }
+/* Trang chủ: menu nhỏ dưới phần mở đầu */
+.hero-menu { margin: 1.6rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); max-width: 560px; }
+.hero-menu-label { display: block; margin-bottom: .55rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.hero-menu ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.hero-menu a { display: flex; align-items: center; gap: .6rem; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; transition: border-color .2s, background .2s, transform .2s; }
+.hero-menu a b { font-size: .75rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.hero-menu a:hover, .hero-menu a:focus-visible { border-color: var(--accent); background: #eef8f7; transform: translateY(-1px); }
+@media (max-width: 420px) { .hero-menu ul { grid-template-columns: minmax(0, 1fr); } }

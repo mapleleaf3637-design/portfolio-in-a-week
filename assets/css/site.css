@@ -1159,3 +1159,8 @@ button.ghost { background: #fff; color: var(--ink); border-color: #9fb8ca; font-
 .c-body { display: grid; gap: .1rem; }
 .c-body b { color: var(--ink); font-size: .92rem; }
 .c-val { color: var(--muted); overflow-wrap: anywhere; }
+/* Chân trang: liên hệ trải đều thành một hàng riêng */
+.foot > [data-contacts] { flex: 1 1 100%; }
+.foot .contact-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem 2rem; margin-top: .4rem; padding-top: 1.4rem; border-top: 1px solid rgba(9,45,85,.18); }
+@media (max-width: 960px) { .foot .contact-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .foot .contact-list { grid-template-columns: 1fr; } }

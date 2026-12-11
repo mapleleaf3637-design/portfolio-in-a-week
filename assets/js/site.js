@@ -370,7 +370,11 @@
     const setTitle = () => { title.textContent = get("ten") || "Chưa đặt tên"; };
     sheetBox.querySelector('[data-p="ten"]').addEventListener("input", setTitle);
     setTitle();
-    sheetBox.querySelector("[data-compose]").addEventListener("click", () => {
+    const composeButton = sheetBox.querySelector("[data-compose]");
+    const composeNote = element("span");
+    composeNote.setAttribute("role", "status");
+    composeButton.after(composeNote);
+    composeButton.addEventListener("click", () => {
       const sentence = s => s ? s.replace(/\s+/g, " ").replace(/([^.!?…])$/, "$1.") : "";
       const parts = ["boi-canh", "vai-tro", "cong-viec", "ket-qua", "bai-hoc"].map(k => sentence(get(k))).filter(Boolean);
       const lines = [];
@@ -378,6 +382,8 @@
       if (parts.length) lines.push(parts.join(" "));
       if (get("nang-luc")) lines.push("Năng lực thể hiện: " + sentence(get("nang-luc")));
       if (get("link")) lines.push("Minh chứng: " + get("link"));
+      if (!lines.length) { composeNote.textContent = "Hãy điền ít nhất một ô phía trên rồi bấm lại."; return; }
+      composeNote.textContent = "";
       const out = sheetBox.querySelector("[data-compose-out]");
       if (out.value.trim() && !confirm("Thay bản mô tả hiện có bằng bản ghép mới?")) return;
       out.value = lines.join("\n\n");
@@ -567,7 +573,7 @@
     form.addEventListener("submit", event => {
       event.preventDefault();
       const text = form.elements.text.value.trim();
-      if (!text) return;
+      if (!text) { form.elements.text.value = ""; form.reportValidity(); return; }
       const name = form.elements.name.value.trim().slice(0, 40);
       const items = blogComments(slug);
       items.push({ name, text: text.slice(0, 600), time: Date.now() });
@@ -578,6 +584,30 @@
     });
     try { form.elements.name.value = localStorage.getItem("portfolio-in-a-week:v1:blog:name") || ""; } catch {}
     drawComments();
+  }
+
+  // Trang Phản hồi: viết cảm nhận hoặc góp ý (lưu trên trình duyệt)
+  const reviewForm = document.querySelector("[data-review-form]");
+  if (reviewForm) {
+    const { name, kind, text } = reviewForm.elements;
+    const note = reviewForm.querySelector("[role=status]");
+    const pick = () => {
+      if (location.hash === "#gop-y") kind.value = "gop-y";
+      if (location.hash === "#viet-review") kind.value = "cam-nhan";
+    };
+    addEventListener("hashchange", pick);
+    pick();
+    reviewForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!text.value.trim()) { text.value = ""; reviewForm.reportValidity(); return; }
+      try {
+        const saved = JSON.parse(localStorage.getItem("piw-phan-hoi") || "[]");
+        saved.push({ name: name.value.trim(), kind: kind.value, text: text.value.trim(), at: new Date().toISOString() });
+        localStorage.setItem("piw-phan-hoi", JSON.stringify(saved));
+      } catch {}
+      note.textContent = "Cảm ơn " + (name.value.trim() || "bạn") + "! Phản hồi của bạn đã được ghi nhận.";
+      text.value = "";
+    });
   }
 
   // Trang từng ngày và trang Tài nguyên: nút lên đầu trang / xuống cuối trang

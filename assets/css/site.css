@@ -1257,3 +1257,10 @@ html, body { overflow-x: clip; }
   .article.sample { margin-top: 1rem; }
   .sample > .back-road { display: flex; width: 100%; justify-content: center; text-align: center; padding: .8rem 1rem; }
 }
+/* Trang Phản hồi: khung viết cảm nhận / góp ý */
+.review-form { max-width: 760px; margin: 2rem auto 0; text-align: left; background: #fff; scroll-margin-top: 24px; }
+.review-form h3 { margin: .2rem 0 .3rem; }
+.review-form #gop-y { position: absolute; scroll-margin-top: 48px; }
+.review-form select { width: 100%; font: inherit; padding: .6rem .75rem; border: 1px solid #b4cbdb; border-radius: 10px; background: #fff; }
+.review-note { margin: 0; color: var(--accent); font-weight: 650; }
+.review-note:empty { display: none; }

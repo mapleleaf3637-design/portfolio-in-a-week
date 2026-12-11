@@ -1238,3 +1238,22 @@ html, body { overflow-x: clip; }
   .cover-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .cover-art { order: -1; aspect-ratio: 16 / 9; border-radius: 16px 56px 16px 16px; box-shadow: none; }
 }
+/* Tài nguyên và mẫu nghề: ảnh bìa, ảnh trong thẻ nghề */
+.cover-row + .parts { margin-top: 2.8rem; }
+.article.sample { max-width: 1000px; }
+.sample .cover-row { margin-bottom: 2.2rem; }
+.sample .cover-row h1 { font-size: clamp(2rem, 3.6vw, 3rem); }
+.sample > .back-road { margin-top: 1.4rem; }
+.job-card { display: flex; flex-direction: column; padding: 0; scroll-margin-top: 24px; }
+.job-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0 9px 0 0; }
+.job-body { padding: clamp(16px, 2vw, 24px); }
+.job-body > a { display: inline-block; padding: .35rem 0; font-weight: 650; }
+@media (min-width: 761px) {
+  .job-grid > .job-card:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  .job-grid > .job-card:last-child:nth-child(odd) .job-photo { border-radius: 0 0 0 9px; }
+}
+@media (max-width: 760px) {
+  .job-grid { grid-template-columns: minmax(0, 1fr); }
+  .article.sample { margin-top: 1rem; }
+  .sample > .back-road { display: flex; width: 100%; justify-content: center; text-align: center; padding: .8rem 1rem; }
+}

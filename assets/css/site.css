@@ -1226,3 +1226,15 @@ html, body { overflow-x: clip; }
 #trang-chu #tai-nguyen { --band: #f1f7fc; }
 #trang-chu #dung-cu { --band: #eef8f4; }
 #trang-chu #nghe-nghiep { --band: #fdf8ec; }
+/* Ảnh bìa trang Lộ trình và các Ngày: chữ và ảnh nằm ở hai cột riêng nên chữ không bao giờ đè lên ảnh */
+.cover-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.cover-copy > :last-child { margin-bottom: 0; }
+.cover-row h1 { font-size: clamp(2.1rem, 3.9vw, 3.3rem); }
+.cover-art { margin: 0; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 22px 90px 22px 22px; background: var(--sky); box-shadow: 14px 14px 0 var(--sky); }
+.cover-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.day-hero .day-intro { margin-top: 2.4rem; }
+#lo-trinh .daylist { margin-top: 2.6rem; }
+@media (max-width: 760px) {
+  .cover-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .cover-art { order: -1; aspect-ratio: 16 / 9; border-radius: 16px 56px 16px 16px; box-shadow: none; }
+}
